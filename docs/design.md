@@ -675,7 +675,7 @@ board) tilts; arrows and WASD tilt; taps do nothing. `_resolve_board_swipe(dir)`
 | `count_final` | Kantelingen in oplossing: %d | Tilts in solution: %d |
 | `solved` | Leeg in %d kantelingen (par %d) · %s | Cleared in %d tilts (par %d) · %s |
 | `perfect` | Precies par! | Exactly par! |
-| `hint` | Veeg om het bord te kantelen: alle vlotten schuiven mee. Een groep vlotten met evenveel lantaarns verdwijnt als hij precies zoveel vlotten telt als dat aantal. | Swipe to tilt the board: all rafts slide along. A group of rafts with the same number of lanterns vanishes when it has exactly that many rafts. |
+| `hint` | Veeg om het bord te kantelen: alle vlotten schuiven mee. Een groep gelijke vlotten verdwijnt als hij zoveel vlotten telt als elk vlot lantaarns heeft. | Swipe to tilt the board: all rafts slide along. A group of equal rafts vanishes when it has as many rafts as each has lanterns. |
 | `dead_end` | Geen kanteling verandert nog iets. Neem terug of begin opnieuw. | No tilt changes anything. Undo or restart. |
 | `best_route` | Beste route | Best route |
 | `share_line` | White Drift #%d · %s kantelingen (par %s) | White Drift #%d · %s tilts (par %s) |
