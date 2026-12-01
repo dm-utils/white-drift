@@ -829,22 +829,35 @@ data, records and progress are unchanged (`git diff 8965d05..HEAD --stat -- sim 
   the cue; the colour only supports it. Lantern halo stays inside the raft. Joins: two thin lines of lantern light
   across the gap between equal neighbours. Block: a grey rock with a shadow on the water.
 - Board: dark water (gradient, faint grid, moonlight streak) inside a stone rim with mortar joints and thickness,
-  drawn by `DriftBoardView._draw_frame()` before the pieces; `fit` 1.05 cells (cells about 10% smaller than before at
+  drawn by `DriftBoardView._draw_board()` (the Potion hook) before the pieces; `fit` 1.05 cells (cells about 10% smaller than before at
   720x1280). Still drawn from above; input unchanged.
 - Backdrop (`ArtBackdrop`): night sky with stars and moon, two rows of hills with pines behind the top of the rim, a
-  dark lake below with lilies tucked under the rim corners, reeds and fireflies. No ambient animation.
-- Buttons as wooden planks (`Art.style_button`), labels in the palette (`_art_apply`).
-- Options (top row, after the language button): Numbers on/off (`numbers` in `user://settings.json`, off by
-  default); with it on every raft shows its value in a badge. Debug: `--numbers`, `--theme=<id>`, `--options`.
+  dark lake below with lilies tucked under the rim corners and reeds. Eight fireflies (`ArtFireflies`, own child node of the
+  backdrop) sit in the free strip above the rim; pose is a pure function `pose(t, i)` (Lissajous drift of at most 8 base
+  units, alpha 0.3 to 1.0 over 2 to 4 s). The node processes only with motion on and not under `--shot`; otherwise
+  it draws `pose(0, i)` (base position, full alpha).
+- Buttons as wooden planks (`Art.style_button`), labels in the palette (`_style_screen`).
+- Options (top row, after the language button; `WhiteOptionsPanel` of Potion): Numbers on/off and Motion on/off
+  (`numbers`, `motion` in `user://settings.json` via `WhiteSettings`; numbers off, motion on by default); with numbers
+  on every raft shows its value in a badge. Debug: `--numbers`, `--theme=<id>`, `--options`, `--no-motion`.
 - Contrast (WCAG ratios): title `#F4E9D2` on sky `#0B1B2B` 14.5; subtitle `#8FB2C2` on sky 6.2; counter `#FFC861` on
   hills 8.3; info `#B9D2DC` on lake 11.2; button text `#2A1A0C` on `#C08A55` 5.6, on pressed `#E2B988` 9.2;
   badge 14.5; panel text 12.5; raft `#C08A55` on water `#1C4A63` 3.2, raft edge `#E2B988` on water 5.2 to 7.3; rock
   on water 3.5; lantern outline `#2E2014` on the raft 5.3 (the design's coloured rims were 1.1 to 1.3, hence the dark
   outline). Disabled button text 3.5 (inactive, exempt).
-- Left out (kit design 16.10): the perspective jetty (not in this round), ambient animation (water, fireflies,
-  rising lanterns). App icon: the design's icon (raft with three rose lanterns on night water) is ready as
-  `art/lantern_rafts/icon_candidate.svg` (128 viewBox, cleaned); `icon.svg` and the iOS PNGs stay the old ones
-  because `tests/ios_tests.gd` pins the old icon (corners `#1B1F26`). Swapping it in is a follow-up ticket.
+- Left out (kit design 16.10): the perspective jetty, water and rising-lantern animation.
+- App icon (#118): `icon.svg` is the design's icon (raft with three rose lanterns on night water), 128 viewBox, opaque,
+  with the `<!-- foreground -->` marker between the night/moon/ripple group and the raft group. `tools/ios_icons.gd`
+  renders through `WhiteAppIcons`; `tests/ios_tests.gd` pins every iOS icon byte-equal to `render(n)` and checks the
+  layers. No Android build, so no `android_icons.gd`.
+- Boot colour (#118): `boot` in the theme table is `#0B1B2B` (`bg_top`, the first screen is mostly the night sky); same
+  value in `project.godot` (splash and clear colour), the iOS storyboard colour and the web head include.
+- Texts (#118): the hint named stones and numbers; it now names rafts and lanterns (NL and EN). The other texts (counts,
+  dead end, share line, options) name no piece and no colour and stay as they were.
+- Potion 0.5.0 migration: `ArtSettings` and `ArtOptions` removed (`WhiteSettings`, `WhiteOptionsPanel`); the backdrop
+  moved to `_make_backdrop()` and the restyle to `_style_screen()`. `Art.draw_depth`, `draw_badge`, `style_button`
+  and `draw_vgradient` keep their own bodies (the shots would differ from `WhiteArt`'s: font, plank look, gradient
+  steps); `style_label` delegates.
 - Web `.pck`: 99 KB before, 338 KB after.
 
 ## 15. Open points
