@@ -842,7 +842,9 @@ data, records and progress are unchanged (`git diff 8965d05..HEAD --stat -- sim 
   on water 3.5; lantern outline `#2E2014` on the raft 5.3 (the design's coloured rims were 1.1 to 1.3, hence the dark
   outline). Disabled button text 3.5 (inactive, exempt).
 - Left out (kit design 16.10): the perspective jetty (not in this round), ambient animation (water, fireflies,
-  rising lanterns); the app icon waits for a decision on the iOS icon test (corners `#1B1F26`).
+  rising lanterns). App icon: the design's icon (raft with three rose lanterns on night water) is ready as
+  `art/lantern_rafts/icon_candidate.svg` (128 viewBox, cleaned); `icon.svg` and the iOS PNGs stay the old ones
+  because `tests/ios_tests.gd` pins the old icon (corners `#1B1F26`). Swapping it in is a follow-up ticket.
 - Web `.pck`: 99 KB before, 338 KB after.
 
 ## 15. Open points
