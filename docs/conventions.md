@@ -7,17 +7,17 @@ conventions follow White Tally's and White Sum's; differences are marked.
 
 - Godot 4.7.2, GDScript only, pinned in `project.godot` and CI. Use the same version on every machine.
 - Renderer: GL Compatibility. Web export single-threaded.
-- White Kit is a git submodule at `addons/white_kit`, pinned to a tagged release (CI checks the pin): `v0.2.0` in phase
+- Potion is a git submodule at `addons/potion`, pinned to a tagged release (CI checks the pin): `v0.2.0` in phase
   1a, `v0.3.0` from phase 1b. Clone with `--recurse-submodules`, or run `git submodule update --init` after a plain
-  clone. Never edit files under `addons/white_kit` here; kit changes are requested from the kit and arrive by updating
+  clone. Never edit files under `addons/potion` here; kit changes are requested from the kit and arrive by updating
   the pin:
 
 ```bash
-git -C addons/white_kit fetch --tags
-addons/white_kit/tools/shots.sh before-after . tools/shots.txt v<old> v<new>   # from phase 1b
-git -C addons/white_kit checkout v<new>
-git add addons/white_kit
-# run the tests, then commit: chore: update White Kit to v<new>
+git -C addons/potion fetch --tags
+addons/potion/tools/shots.sh before-after . tools/shots.txt v<old> v<new>   # from phase 1b
+git -C addons/potion checkout v<new>
+git add addons/potion
+# run the tests, then commit: chore: update Potion to v<new>
 ```
 
 | Folder | Content |
@@ -27,7 +27,7 @@ git add addons/white_kit
 | `tools/` | Headless scripts: `build_puzzles.gd` (extends `WhitePrecompute`), `verify_puzzles.gd`, `measure.gd`; the screenshot scenario file `shots.txt`. |
 | `data/` | Precomputed puzzles: the pool `practice.json` (phase 1); `daily.json` from phase 2. |
 | `tests/` | Headless test runner (extends `WhiteTestRunner`) and tests. |
-| `addons/white_kit/` | White Kit (submodule). |
+| `addons/potion/` | Potion (submodule). |
 | `build/` | Local output (exports, generated puzzle files, screenshots). Ignored by git. |
 
 There is no `LICENSE` file: all rights reserved.
@@ -75,7 +75,7 @@ There is no `LICENSE` file: all rights reserved.
 
 ```bash
 godot --headless --path . --import
-timeout 300 godot --headless --path . res://addons/white_kit/tests/run_kit_tests.tscn
+timeout 300 godot --headless --path . res://addons/potion/tests/run_kit_tests.tscn
 timeout 300 godot --headless --path . res://tests/run_tests.tscn -- --min-checks=<N>
 ```
 
@@ -117,7 +117,7 @@ godot --headless --path . -s res://tools/verify_puzzles.gd -- --file=build/pract
 
 - `develop` is the working branch; every push to `develop` runs CI and (from phase 1b) publishes the play version at
   https://play.white-drift.steefbeest.nl. `main` is protected and updated through pull requests only.
-- `.github/workflows/ci.yml` comes from the kit template (`addons/white_kit/templates/ci.yml`).
+- `.github/workflows/ci.yml` comes from the kit template (`addons/potion/templates/ci.yml`).
 - Branch names: `feature/<description>`, `fix/<description>`, `chore/<description>`.
 - Commit messages in English, imperative, short subject line.
 - CI must be green before merging to `main`. Do not commit build output.

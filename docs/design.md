@@ -5,8 +5,8 @@ they are not built in phase 1.
 This document describes the game as it must be built. Decisions with their trade-offs are in `docs/adr/`; terms are
 defined in `docs/glossary.md`; code and test rules are in `docs/conventions.md`.
 
-White Drift is built on the shared base White Kit (`dm-utils/white-kit`, installed as a git submodule at
-`res://addons/white_kit/`, design in that repository's `docs/design.md`). Phase 1a pins kit `v0.2.0`; phase 1b pins
+White Drift is built on the shared base Potion (`dm-utils/potion`, installed as a git submodule at
+`res://addons/potion/`, design in that repository's `docs/design.md`). Phase 1a pins kit `v0.2.0`; phase 1b pins
 `v0.3.0`, which adds the tile view base class with board-swipe input, the safe area, the maximum content width and the
 screenshot tools (kit design section 14). Section 7 lists exactly what White Drift uses from the kit.
 
@@ -307,7 +307,7 @@ func from_rows(rows: PackedStringArray) -> PackedByteArray      # rows top first
 func render(state: PackedByteArray) -> String
 func cell_name(i: int) -> String
 
-# White Kit interface
+# Potion interface
 func start_state() -> Variant
 func apply(state: Variant, move: Variant) -> Variant            # null unless move is an int 0..3 and tilt changes the state
 func is_solved(state: Variant) -> bool                          # no value >= 2
@@ -570,7 +570,7 @@ of 6.3. **[later]** `FIRST_DAY`.
 
 Puzzles and solutions are readable in the public repository; acceptable until a server provides daily puzzles.
 
-## 7. White Kit usage
+## 7. Potion usage
 
 | # | Need | Kit part | How White Drift uses it |
 |---|---|---|---|
@@ -605,7 +605,8 @@ code.
 
 ### 10.1 Look
 
-Abstract, flat, dark and calm (ADR 0005).
+Abstract, flat, dark and calm (ADR 0005). Since #117 the art layer of 14.4 (lantern rafts) replaces this look;
+the table below is the plain look it started from.
 
 | Element | Presentation |
 |---|---|
@@ -674,7 +675,7 @@ board) tilts; arrows and WASD tilt; taps do nothing. `_resolve_board_swipe(dir)`
 | `count_final` | Kantelingen in oplossing: %d | Tilts in solution: %d |
 | `solved` | Leeg in %d kantelingen (par %d) · %s | Cleared in %d tilts (par %d) · %s |
 | `perfect` | Precies par! | Exactly par! |
-| `hint` | Veeg om het bord te kantelen: alle stenen schuiven mee. Een groep gelijke stenen verdwijnt als hij precies zo groot is als zijn getal. | Swipe to tilt the board: all tiles slide along. A group of equal tiles vanishes when its size equals its number. |
+| `hint` | Veeg om het bord te kantelen: alle vlotten schuiven mee. Een groep gelijke vlotten verdwijnt als hij zoveel vlotten telt als elk vlot lantaarns heeft. | Swipe to tilt the board: all rafts slide along. A group of equal rafts vanishes when it has as many rafts as each has lanterns. |
 | `dead_end` | Geen kanteling verandert nog iets. Neem terug of begin opnieuw. | No tilt changes anything. Undo or restart. |
 | `best_route` | Beste route | Best route |
 | `share_line` | White Drift #%d · %s kantelingen (par %s) | White Drift #%d · %s tilts (par %s) |
@@ -814,6 +815,50 @@ Done when: 13.1 is met.
 - The `tilted` shot of section 11 became `midgame` (`--keys=LDR`).
 - Pages: the `pages` job of `.github/workflows/ci.yml` stays red (404) until GitHub Pages and the DNS name
   `play.white-drift.steefbeest.nl` are enabled by the project lead.
+
+### 14.4 Art layer: Lantaarnvlotten (#117, Potion design 16)
+
+Steef chose "Lantaarnvlotten" (lantern rafts) from graphics round 2. It replaces the flat look of 10.1; rules, sim,
+data, records and progress are unchanged (`git diff 8965d05..HEAD --stat -- sim data` is empty). Kit 0.3.0 stays.
+
+- Theme: one, `lantern_rafts` (`ui/art/art.gd`, colour table from the design palette). Assets in
+  `art/lantern_rafts/`: `piece_raft`, `piece_lantern_2..4`, `piece_rock`, `deco_moon`, `deco_reed`, `deco_lily`;
+  imported at `svg/scale` 3.0 with mipmaps.
+- Tile: a wooden raft (top face from `piece_raft.svg`, side face and shadow in code via `Art.draw_depth`) with as many
+  paper lanterns as its value: 2 side by side (amber), 3 as a triangle (rose), 4 as a square (teal). The count is
+  the cue; the colour only supports it. Lantern halo stays inside the raft. Joins: two thin lines of lantern light
+  across the gap between equal neighbours. Block: a grey rock with a shadow on the water.
+- Board: dark water (gradient, faint grid, moonlight streak) inside a stone rim with mortar joints and thickness,
+  drawn by `DriftBoardView._draw_board()` (the Potion hook) before the pieces; `fit` 1.05 cells (cells about 10% smaller than before at
+  720x1280). Still drawn from above; input unchanged.
+- Backdrop (`ArtBackdrop`): night sky with stars and moon, two rows of hills with pines behind the top of the rim, a
+  dark lake below with lilies tucked under the rim corners and reeds. Eight fireflies (`ArtFireflies`, own child node of the
+  backdrop) sit in the free strip above the rim; pose is a pure function `pose(t, i)` (Lissajous drift of at most 8 base
+  units, alpha 0.3 to 1.0 over 2 to 4 s). The node processes only with motion on and not under `--shot`; otherwise
+  it draws `pose(0, i)` (base position, full alpha).
+- Buttons as wooden planks (`Art.style_button`), labels in the palette (`_style_screen`).
+- Options (top row, after the language button; `WhiteOptionsPanel` of Potion): Numbers on/off and Motion on/off
+  (`numbers`, `motion` in `user://settings.json` via `WhiteSettings`; numbers off, motion on by default); with numbers
+  on every raft shows its value in a badge. Debug: `--numbers`, `--theme=<id>`, `--options`, `--no-motion`.
+- Contrast (WCAG ratios): title `#F4E9D2` on sky `#0B1B2B` 14.5; subtitle `#8FB2C2` on sky 6.2; counter `#FFC861` on
+  hills 8.3; info `#B9D2DC` on lake 11.2; button text `#2A1A0C` on `#C08A55` 5.6, on pressed `#E2B988` 9.2;
+  badge 14.5; panel text 12.5; raft `#C08A55` on water `#1C4A63` 3.2, raft edge `#E2B988` on water 5.2 to 7.3; rock
+  on water 3.5; lantern outline `#2E2014` on the raft 5.3 (the design's coloured rims were 1.1 to 1.3, hence the dark
+  outline). Disabled button text 3.5 (inactive, exempt).
+- Left out (kit design 16.10): the perspective jetty, water and rising-lantern animation.
+- App icon (#118): `icon.svg` is the design's icon (raft with three rose lanterns on night water), 128 viewBox, opaque,
+  with the `<!-- foreground -->` marker between the night/moon/ripple group and the raft group. `tools/ios_icons.gd`
+  renders through `WhiteAppIcons`; `tests/ios_tests.gd` pins every iOS icon byte-equal to `render(n)` and checks the
+  layers. No Android build, so no `android_icons.gd`.
+- Boot colour (#118): `boot` in the theme table is `#0B1B2B` (`bg_top`, the first screen is mostly the night sky); same
+  value in `project.godot` (splash and clear colour), the iOS storyboard colour and the web head include.
+- Texts (#118): the hint named stones and numbers; it now names rafts and lanterns (NL and EN). The other texts (counts,
+  dead end, share line, options) name no piece and no colour and stay as they were.
+- Potion 0.5.0 migration: `ArtSettings` and `ArtOptions` removed (`WhiteSettings`, `WhiteOptionsPanel`); the backdrop
+  moved to `_make_backdrop()` and the restyle to `_style_screen()`. `Art.draw_depth`, `draw_badge`, `style_button`
+  and `draw_vgradient` keep their own bodies (the shots would differ from `WhiteArt`'s: font, plank look, gradient
+  steps); `style_label` delegates.
+- Web `.pck`: 99 KB before, 338 KB after.
 
 ## 15. Open points
 
