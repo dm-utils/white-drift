@@ -13,7 +13,10 @@ static func defaults() -> Dictionary:
 static func read(path: String = PATH) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return defaults()
-	return sanitize(JSON.parse_string(FileAccess.get_file_as_string(path)))
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK:
+		return defaults()
+	return sanitize(json.data)
 
 
 static func write(data: Dictionary, path: String = PATH) -> bool:
