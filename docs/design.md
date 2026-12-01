@@ -605,7 +605,8 @@ code.
 
 ### 10.1 Look
 
-Abstract, flat, dark and calm (ADR 0005).
+Abstract, flat, dark and calm (ADR 0005). Since #117 the art layer of 14.4 (lantern rafts) replaces this look;
+the table below is the plain look it started from.
 
 | Element | Presentation |
 |---|---|
@@ -814,6 +815,35 @@ Done when: 13.1 is met.
 - The `tilted` shot of section 11 became `midgame` (`--keys=LDR`).
 - Pages: the `pages` job of `.github/workflows/ci.yml` stays red (404) until GitHub Pages and the DNS name
   `play.white-drift.steefbeest.nl` are enabled by the project lead.
+
+### 14.4 Art layer: Lantaarnvlotten (#117, White Kit design 16)
+
+Steef chose "Lantaarnvlotten" (lantern rafts) from graphics round 2. It replaces the flat look of 10.1; rules, sim,
+data, records and progress are unchanged (`git diff 8965d05..HEAD --stat -- sim data` is empty). Kit 0.3.0 stays.
+
+- Theme: one, `lantern_rafts` (`ui/art/art.gd`, colour table from the design palette). Assets in
+  `art/lantern_rafts/`: `piece_raft`, `piece_lantern_2..4`, `piece_rock`, `deco_moon`, `deco_reed`, `deco_lily`;
+  imported at `svg/scale` 3.0 with mipmaps.
+- Tile: a wooden raft (top face from `piece_raft.svg`, side face and shadow in code via `Art.draw_depth`) with as many
+  paper lanterns as its value: 2 side by side (amber), 3 as a triangle (rose), 4 as a square (teal). The count is
+  the cue; the colour only supports it. Lantern halo stays inside the raft. Joins: two thin lines of lantern light
+  across the gap between equal neighbours. Block: a grey rock with a shadow on the water.
+- Board: dark water (gradient, faint grid, moonlight streak) inside a stone rim with mortar joints and thickness,
+  drawn by `DriftBoardView._draw_frame()` before the pieces; `fit` 1.05 cells (cells about 10% smaller than before at
+  720x1280). Still drawn from above; input unchanged.
+- Backdrop (`ArtBackdrop`): night sky with stars and moon, two rows of hills with pines behind the top of the rim, a
+  dark lake below with lilies tucked under the rim corners, reeds and fireflies. No ambient animation.
+- Buttons as wooden planks (`Art.style_button`), labels in the palette (`_art_apply`).
+- Options (top row, after the language button): Numbers on/off (`numbers` in `user://settings.json`, off by
+  default); with it on every raft shows its value in a badge. Debug: `--numbers`, `--theme=<id>`, `--options`.
+- Contrast (WCAG ratios): title `#F4E9D2` on sky `#0B1B2B` 14.5; subtitle `#8FB2C2` on sky 6.2; counter `#FFC861` on
+  hills 8.3; info `#B9D2DC` on lake 11.2; button text `#2A1A0C` on `#C08A55` 5.6, on pressed `#E2B988` 9.2;
+  badge 14.5; panel text 12.5; raft `#C08A55` on water `#1C4A63` 3.2, raft edge `#E2B988` on water 5.2 to 7.3; rock
+  on water 3.5; lantern outline `#2E2014` on the raft 5.3 (the design's coloured rims were 1.1 to 1.3, hence the dark
+  outline). Disabled button text 3.5 (inactive, exempt).
+- Left out (kit design 16.10): the perspective jetty (not in this round), ambient animation (water, fireflies,
+  rising lanterns); the app icon waits for a decision on the iOS icon test (corners `#1B1F26`).
+- Web `.pck`: 99 KB before, 338 KB after.
 
 ## 15. Open points
 

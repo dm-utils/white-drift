@@ -9,7 +9,8 @@ marked [later] belong to phases after phase 1.
 |---|---|
 | Attempt (`WhiteAttempt`) | One player's go at one puzzle, from White Kit, with a `DriftBoard` as rules. |
 | Best route | The stored solution (`path`), shown as an animation after solving. |
-| Block | A fixed cell: never moves, never vanishes, not a tile, part of no group. Cuts lines into segments. Shown as a recessed square. |
+| Art layer | Pieces, board surface, frame and backdrop drawn from the chosen design (design 14.4, White Kit design 16); view code only. |
+| Block | A fixed cell: never moves, never vanishes, not a tile, part of no group. Cuts lines into segments. Shown as a recessed square; with the art layer a rock. |
 | Board (`DriftBoard`) | Board size, start position (tiles and blocks) and the rules (tilt, pack, vanish); implements `WhiteRules`. |
 | Chain | A resolution with more than one wave: tiles that slid on after a wave form a new exact group. |
 | Count | The number shown: tilts on the current line in phase 1 (`FINAL_ONLY`); [later] every tilt for daily puzzles. |
@@ -49,7 +50,9 @@ marked [later] belong to phases after phase 1.
 | Stable | Without exact groups. Every start and every position after a tilt is stable. |
 | State | `PackedByteArray` of `w * h` cells: 0 empty, 1 block, 2-4 tile; index `y * w + x` with `y` upwards. |
 | State cap | The maximum number of positions the solver may store per candidate; a candidate that hits it is rejected. |
-| Tile | A square with value 2, 3 or 4, shown in the value's colour with that many dots. |
+| Lantern raft | The art-layer look of a tile: a wooden raft with as many paper lanterns as its value. |
+| Numbers option | Setting in the Options panel that adds the value as a numeral badge to every raft; off by default. |
+| Tile | A square with value 2, 3 or 4, shown in the value's colour with that many dots; with the art layer a lantern raft. |
 | Tilt | The move: all tiles slide in one direction until they stop against the edge, a block or another tile. |
 | Trial | The measurement run (`tools/measure.gd`): phase 1 checks P1-P4. |
 | View step | Kit step for the board view (`move` or `vanish`); `DriftBoardView.to_view_steps` converts the traced tilt. |
