@@ -5,8 +5,8 @@ they are not built in phase 1.
 This document describes the game as it must be built. Decisions with their trade-offs are in `docs/adr/`; terms are
 defined in `docs/glossary.md`; code and test rules are in `docs/conventions.md`.
 
-White Drift is built on the shared base White Kit (`dm-utils/white-kit`, installed as a git submodule at
-`res://addons/white_kit/`, design in that repository's `docs/design.md`). Phase 1a pins kit `v0.2.0`; phase 1b pins
+White Drift is built on the shared base Potion (`dm-utils/potion`, installed as a git submodule at
+`res://addons/potion/`, design in that repository's `docs/design.md`). Phase 1a pins kit `v0.2.0`; phase 1b pins
 `v0.3.0`, which adds the tile view base class with board-swipe input, the safe area, the maximum content width and the
 screenshot tools (kit design section 14). Section 7 lists exactly what White Drift uses from the kit.
 
@@ -307,7 +307,7 @@ func from_rows(rows: PackedStringArray) -> PackedByteArray      # rows top first
 func render(state: PackedByteArray) -> String
 func cell_name(i: int) -> String
 
-# White Kit interface
+# Potion interface
 func start_state() -> Variant
 func apply(state: Variant, move: Variant) -> Variant            # null unless move is an int 0..3 and tilt changes the state
 func is_solved(state: Variant) -> bool                          # no value >= 2
@@ -570,7 +570,7 @@ of 6.3. **[later]** `FIRST_DAY`.
 
 Puzzles and solutions are readable in the public repository; acceptable until a server provides daily puzzles.
 
-## 7. White Kit usage
+## 7. Potion usage
 
 | # | Need | Kit part | How White Drift uses it |
 |---|---|---|---|
@@ -816,7 +816,7 @@ Done when: 13.1 is met.
 - Pages: the `pages` job of `.github/workflows/ci.yml` stays red (404) until GitHub Pages and the DNS name
   `play.white-drift.steefbeest.nl` are enabled by the project lead.
 
-### 14.4 Art layer: Lantaarnvlotten (#117, White Kit design 16)
+### 14.4 Art layer: Lantaarnvlotten (#117, Potion design 16)
 
 Steef chose "Lantaarnvlotten" (lantern rafts) from graphics round 2. It replaces the flat look of 10.1; rules, sim,
 data, records and progress are unchanged (`git diff 8965d05..HEAD --stat -- sim data` is empty). Kit 0.3.0 stays.

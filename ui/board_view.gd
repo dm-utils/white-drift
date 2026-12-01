@@ -50,14 +50,9 @@ func _resolve_board_swipe(dir: int) -> int:
 	return dir if board.tilt(s, dir) != s else -1
 
 
-func _draw() -> void:
-	if has_board():
-		_draw_frame()
-	super()
-
-
 ## Stone rim with thickness and the water inside it (kit design 16.2: frame and surface before the pieces).
-func _draw_frame() -> void:
+## Drawn at the layout origin like before (not at the nudged one): the tilt nudge moves the pieces only.
+func _draw_board(_rect: Rect2, _cell: float) -> void:
 	var cell := float(layout(size, grid_w, grid_h, fit).cell)
 	var water := water_rect()
 	var rim := frame_rect()

@@ -12,7 +12,7 @@ var _node: Node
 func run(check: Callable, node: Node) -> void:
 	_check = check
 	_node = node
-	var keep := [Art.theme, Art.numbers, Art.still]
+	var keep := [Art.theme, Art.numbers, Art.still, Art.motion]
 	_assets()
 	_svg_rules()
 	_colors()
@@ -23,6 +23,7 @@ func run(check: Callable, node: Node) -> void:
 	Art.theme = keep[0]
 	Art.numbers = keep[1]
 	Art.still = keep[2]
+	Art.motion = keep[3]
 
 
 func _assets() -> void:
@@ -74,26 +75,29 @@ func _colors() -> void:
 
 
 func _settings() -> void:
-	var d := ArtSettings.defaults()
-	_check.call(d.theme == Art.ids()[0] and d.numbers == false, "defaults: first theme, numbers off")
+	var ids := Art.ids()
+	var d := WhiteSettings.defaults(ids)
+	_check.call(d.theme == ids[0] and d.numbers == false and d.motion == true, "defaults: first theme, numbers off, motion on")
 	var all := true
 	for bad in [null, "x", [], {"theme": 3}, {"theme": "nope"}]:
-		var s := ArtSettings.sanitize(bad)
-		all = all and s.theme == d.theme and s.numbers == false
+		var s := WhiteSettings.sanitize(bad, ids)
+		all = all and s.theme == d.theme and s.numbers == false and s.motion == true
 	_check.call(all, "missing, not an object, wrong type and unknown theme give the defaults")
-	var last := Art.ids()[Art.ids().size() - 1]
-	var kept := ArtSettings.sanitize({"theme": last, "numbers": true, "k": 1})
+	var last := ids[ids.size() - 1]
+	var kept := WhiteSettings.sanitize({"theme": last, "numbers": true, "k": 1}, ids)
 	_check.call(kept.theme == last and kept.numbers == true and kept.k == 1, "valid values and unknown keys are kept")
-	_check.call(ArtSettings.sanitize({"numbers": "yes"}).numbers == false, "numbers of the wrong type gives off")
-	var wrote := ArtSettings.write({"theme": last, "numbers": true, "k": 1}, TEST_PATH)
-	var back := ArtSettings.read(TEST_PATH)
-	_check.call(wrote and back.theme == last and back.numbers == true and back.k == 1, "write and read round-trip")
+	_check.call(WhiteSettings.sanitize({"numbers": "yes"}, ids).numbers == false, "numbers of the wrong type gives off")
+	_check.call(WhiteSettings.sanitize({"motion": "x"}, ids).motion == true, "motion of the wrong type gives on")
+	var wrote := WhiteSettings.write({"theme": last, "numbers": true, "motion": false, "k": 1}, ids, TEST_PATH)
+	var back := WhiteSettings.read(ids, TEST_PATH)
+	_check.call(wrote and back.theme == last and back.numbers == true and back.motion == false and back.k == 1,
+			"write and read round-trip")
 	var f := FileAccess.open(TEST_PATH, FileAccess.WRITE)
 	f.store_string("{not json")
 	f.close()
-	_check.call(ArtSettings.read(TEST_PATH) == d, "a damaged file reads as the defaults")
+	_check.call(WhiteSettings.read(ids, TEST_PATH) == d, "a damaged file reads as the defaults")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
-	_check.call(ArtSettings.read(TEST_PATH) == d, "a missing file reads as the defaults")
+	_check.call(WhiteSettings.read(ids, TEST_PATH) == d, "a missing file reads as the defaults")
 
 
 func _init_args() -> void:
@@ -104,6 +108,13 @@ func _init_args() -> void:
 	_check.call(Art.theme == Art.ids()[0], "an unknown theme id gives the default")
 	Art.init({"numbers": "1", "shot": "x"})
 	_check.call(Art.numbers, "--numbers turns the numbers option on")
+	Art.init({"no-motion": "1", "shot": "x"})
+	_check.call(not Art.motion, "--no-motion turns the motion option off")
+	Art.init({"shot": "x"})
+	_check.call(Art.motion, "motion is on by default")
+	Art.set_motion(false)
+	_check.call(not Art.motion, "set_motion switches the option (nothing written under --shot)")
+	Art.set_motion(true)
 	Art.set_numbers(false)
 	_check.call(not Art.numbers, "set_numbers switches the option (nothing written under --shot)")
 	Art.set_theme("nope")
@@ -145,11 +156,11 @@ func _screen() -> void:
 	var opt: Button = m.get("options_btn")
 	_check.call(opt != null and opt.get_parent() == m.lang_btn.get_parent(), "Options sits next to the language button")
 	m.call("_open_options")
-	var panel: ArtOptions = null
+	var panel: WhiteOptionsPanel = null
 	for c in m.get_children():
-		if c is ArtOptions:
+		if c is WhiteOptionsPanel:
 			panel = c
-	_check.call(panel != null and panel.dimmer.mouse_filter == Control.MOUSE_FILTER_STOP and panel.theme_btn == null,
+	_check.call(panel != null and panel.dimmer.mouse_filter == Control.MOUSE_FILTER_STOP and not panel.theme_btn.visible,
 			"the options panel opens over a dimmer, without a theme row for one theme")
 	var before := Art.numbers
 	panel.numbers_btn.pressed.emit()

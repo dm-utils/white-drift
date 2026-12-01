@@ -31,17 +31,21 @@ const IMPORT_SCALE := 3.0 ## svg/scale of every file under art/ (kit design 16.3
 
 static var theme := "" ## active theme id; "" until init
 static var numbers := false ## numbers option
+static var motion := true ## ambient animation option
 static var still := false ## true under --shot: no ambient animation, settings neither read nor written
 static var _tex := {}
 static var _font: FontVariation
 
 
-## Settings file (unless debug has shot), then --theme and --numbers.
+## Settings file (unless debug has shot), then --theme, --numbers and --no-motion.
 static func init(debug: Dictionary) -> void:
 	still = debug.has("shot")
-	var s := ArtSettings.defaults() if still else ArtSettings.read()
+	var s := WhiteSettings.defaults(ids()) if still else WhiteSettings.read(ids())
 	theme = s.theme
 	numbers = s.numbers
+	motion = s.motion
+	if debug.has("no-motion"):
+		motion = false
 	if debug.has("theme"):
 		theme = str(debug.theme) if THEMES.has(str(debug.theme)) else ids()[0]
 	if debug.has("numbers"):
@@ -97,13 +101,35 @@ static func set_numbers(on: bool) -> void:
 	_save()
 
 
+static func set_motion(on: bool) -> void:
+	motion = on
+	_save()
+
+
 static func _save() -> void:
 	if still:
 		return
-	var s := ArtSettings.read()
+	var s := WhiteSettings.read(ids())
 	s.theme = theme
 	s.numbers = numbers
-	ArtSettings.write(s)
+	s.motion = motion
+	WhiteSettings.write(s, ids())
+
+
+## State of WhiteOptionsPanel.open.
+static func panel_state() -> Dictionary:
+	return {"themes": ids(), "theme": theme, "numbers": numbers, "motion": motion}
+
+
+## Applies a change of WhiteOptionsPanel and stores it.
+static func apply_change(key: String, value: Variant) -> void:
+	match key:
+		"theme":
+			set_theme(str(value))
+		"numbers":
+			set_numbers(bool(value))
+		"motion":
+			set_motion(bool(value))
 
 
 ## Shadow and side face of a rounded piece in rect (kit design 16.4); returns the top-face rect to draw on.
@@ -179,7 +205,7 @@ static func style_button(b: Button) -> void:
 
 
 static func style_label(l: Label, key: String) -> void:
-	l.add_theme_color_override("font_color", color(key))
+	WhiteArt.style_label(l, THEMES[theme if THEMES.has(theme) else ids()[0]].colors, key)
 
 
 ## Rounded rect as a polygon with a vertical colour gradient (water, stone rim).

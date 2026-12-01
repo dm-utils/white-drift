@@ -5,7 +5,6 @@ extends WhiteDayScreen
 
 var best_btn: Button
 var options_btn: Button
-var backdrop: ArtBackdrop
 
 
 func _game_id() -> String:
@@ -78,27 +77,28 @@ func _view_update(a: WhiteAttempt) -> void:
 func _extra_buttons() -> Array[Button]:
 	best_btn = WhiteUi.button("", _show_best)
 	refreshed.connect(func() -> void: best_btn.text = WhiteText.t("best_route"))
-	_art_setup()
+	_add_options_button()
 	return [best_btn]
 
 
 # --- art layer (kit design 16.2) ---------------------------------------------------------------------------------
 
-## Called once during the build, after every label, the view and the standard buttons exist.
-func _art_setup() -> void:
+## Art.init runs here, first thing of the build; the backdrop gets its board in _add_options_button.
+func _make_backdrop() -> Control:
 	Art.init(_debug)
-	backdrop = ArtBackdrop.new()
-	backdrop.board = view
-	add_child(backdrop)
-	move_child(backdrop, 1)
+	return ArtBackdrop.new()
+
+
+## Backdrop board and options button; called with the other extra buttons, when the view exists.
+func _add_options_button() -> void:
+	(backdrop as ArtBackdrop).board = view
 	options_btn = WhiteUi.button("", _open_options)
 	lang_btn.get_parent().add_child(options_btn)
 	refreshed.connect(func() -> void: options_btn.text = WhiteText.t("options"))
-	_art_apply()
 
 
 ## Restyles labels and buttons from the active theme; again after a theme change.
-func _art_apply() -> void:
+func _style_screen() -> void:
 	Art.style_label(title, "text")
 	Art.style_label(subtitle, "dim")
 	Art.style_label(counter, "accent")
@@ -108,12 +108,13 @@ func _art_apply() -> void:
 	for b in tabs + [undo_btn, restart_btn, share_btn, next_btn, mode_btn, lang_btn, options_btn, best_btn]:
 		Art.style_button(b)
 	backdrop.queue_redraw()
-	view.queue_redraw()
 
 
 func _open_options() -> void:
-	var p := ArtOptions.open(self)
-	p.changed.connect(_art_apply)
+	var p := WhiteOptionsPanel.open(self, Art.panel_state(), Art.THEMES[Art.theme].colors, Art.theme_name)
+	p.changed.connect(func(key: String, value: Variant) -> void:
+		Art.apply_change(key, value)
+		restyle())
 
 
 func _hint_text() -> String:

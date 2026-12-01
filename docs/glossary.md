@@ -1,15 +1,15 @@
 # Glossary
 
 Terms used in the code, the design (`docs/design.md`) and the ADRs. Code names in brackets. Terms shared by the whole
-series (attempt, record, count mode, progress file, seed text, tile view, nudge, ...) are defined in White Kit's
-glossary (`addons/white_kit/docs/glossary.md`); they are repeated here only where White Drift adds something. Terms
+series (attempt, record, count mode, progress file, seed text, tile view, nudge, ...) are defined in Potion's
+glossary (`addons/potion/docs/glossary.md`); they are repeated here only where White Drift adds something. Terms
 marked [later] belong to phases after phase 1.
 
 | Term | Meaning |
 |---|---|
-| Attempt (`WhiteAttempt`) | One player's go at one puzzle, from White Kit, with a `DriftBoard` as rules. |
+| Attempt (`WhiteAttempt`) | One player's go at one puzzle, from Potion, with a `DriftBoard` as rules. |
 | Best route | The stored solution (`path`), shown as an animation after solving. |
-| Art layer | Pieces, board surface, frame and backdrop drawn from the chosen design (design 14.4, White Kit design 16); view code only. |
+| Art layer | Pieces, board surface, frame and backdrop drawn from the chosen design (design 14.4, Potion design 16); view code only. |
 | Block | A fixed cell: never moves, never vanishes, not a tile, part of no group. Cuts lines into segments. Shown as a recessed square; with the art layer a rock. |
 | Board (`DriftBoard`) | Board size, start position (tiles and blocks) and the rules (tilt, pack, vanish); implements `WhiteRules`. |
 | Chain | A resolution with more than one wave: tiles that slid on after a wave form a new exact group. |
@@ -57,4 +57,4 @@ marked [later] belong to phases after phase 1.
 | Trial | The measurement run (`tools/measure.gd`): phase 1 checks P1-P4. |
 | View step | Kit step for the board view (`move` or `vanish`); `DriftBoardView.to_view_steps` converts the traced tilt. |
 | Wave | One round of removing all exact groups at the same time. |
-| White Kit | The shared base of the White puzzle games, a submodule at `addons/white_kit`. |
+| Potion | The shared base of the White puzzle games, a submodule at `addons/potion`. |
