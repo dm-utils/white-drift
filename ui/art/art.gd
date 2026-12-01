@@ -6,7 +6,7 @@ extends RefCounted
 const THEMES := { # first key is the default
 	"lantern_rafts": {"name": {"nl": "Lantaarnvlotten", "en": "Lantern rafts"},
 		"colors": {
-			"bg_top": Color("0B1B2B"), "bg_bottom": Color("184259"),
+			"bg_top": Color("0B1B2B"), "boot": Color("0B1B2B"), "bg_bottom": Color("184259"),
 			"hill_far": Color("0C2030"), "hill_near": Color("081521"),
 			"lake_top": Color("0C2030"), "lake_bottom": Color("06111B"),
 			"board": Color("1C4A63"), "board_bottom": Color("123347"), "board_lip": Color("1E2A32"),
