@@ -19,6 +19,7 @@ func run(check: Callable, node: Node) -> void:
 	_settings()
 	_init_args()
 	_lanterns()
+	_fireflies()
 	await _screen()
 	Art.theme = keep[0]
 	Art.numbers = keep[1]
@@ -122,6 +123,36 @@ func _init_args() -> void:
 	_check.call(Art.theme_name("lantern_rafts") != "lantern_rafts", "the theme has a display name")
 
 
+func _fireflies() -> void:
+	var still := true
+	var bounded := true
+	var in_range := true
+	for i in ArtFireflies.COUNT:
+		var p0 := ArtFireflies.pose(0.0, i)
+		still = still and p0.offset == Vector2.ZERO and is_equal_approx(p0.alpha, 1.0)
+		for step in 200:
+			var p := ArtFireflies.pose(step * 0.173, i)
+			bounded = bounded and p.offset.length() <= 8.0
+			in_range = in_range and p.alpha >= 0.3 - 0.001 and p.alpha <= 1.0 + 0.001
+	_check.call(still, "fireflies: pose(0, i) is the base position at full alpha")
+	_check.call(bounded, "fireflies drift at most 8 base units from their base")
+	_check.call(in_range, "firefly alpha stays between 0.3 and 1.0")
+	_check.call(ArtFireflies.pose(3.7, 2) == ArtFireflies.pose(3.7, 2) and ArtFireflies.pose(3.7, 2) != ArtFireflies.pose(3.7, 3),
+			"fireflies: same t and index give the same pose, other index another")
+	_check.call(ArtFireflies.COUNT >= 6 and ArtFireflies.COUNT <= 10, "6 to 10 fireflies")
+	var ok := true
+	var cases := [[Rect2(37, 355, 646, 650), Vector2(720, 1280)], [Rect2(300, 120, 680, 680), Vector2(1280, 720)],
+		[Rect2(), Vector2(720, 1280)]]
+	for c in cases:
+		var rim: Rect2 = c[0]
+		var view: Vector2 = c[1]
+		var fallback := Rect2(Vector2(view.x * 0.05, view.y * 0.3), Vector2(view.x * 0.9, view.x * 0.9))
+		var area: Rect2 = rim if rim.size != Vector2.ZERO else fallback
+		for b in ArtFireflies.bases(rim, view):
+			ok = ok and not area.grow(5.6).has_point(b)
+	_check.call(ok, "firefly bases stay outside the board rim")
+
+
 func _lanterns() -> void:
 	var ok := true
 	for v in [2, 3, 4]:
@@ -163,6 +194,25 @@ func _screen() -> void:
 	_check.call(panel != null and panel.dimmer.mouse_filter == Control.MOUSE_FILTER_STOP and not panel.theme_btn.visible,
 			"the options panel opens over a dimmer, without a theme row for one theme")
 	var before := Art.numbers
+	var ff: ArtFireflies = bd.fireflies
+	Art.still = true # Art.init in the build reset it: no --shot here
+	ff.refresh()
+	_check.call(not ff.is_processing(), "fireflies do not process under --shot")
+	Art.still = false
+	Art.motion = true
+	ff.refresh()
+	_check.call(ff.is_processing(), "fireflies process with motion on")
+	ff.t = 1.5
+	Art.motion = false
+	ff.refresh()
+	_check.call(not ff.is_processing() and ff.t == 0.0, "motion off stops the fireflies and resets the pose")
+	Art.motion = true
+	Art.still = true
+	ff.refresh()
+	var motion_before := Art.motion
+	panel.motion_btn.pressed.emit()
+	_check.call(Art.motion != motion_before, "the motion button toggles the option")
+	panel.motion_btn.pressed.emit()
 	panel.numbers_btn.pressed.emit()
 	_check.call(Art.numbers != before, "the numbers button toggles the option")
 	panel.numbers_btn.pressed.emit()

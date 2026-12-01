@@ -7,6 +7,7 @@ const STARS := [Vector2(0.64, 0.028), Vector2(0.69, 0.058), Vector2(0.94, 0.088)
 	Vector2(0.06, 0.024), Vector2(0.33, 0.095), Vector2(0.82, 0.14), Vector2(0.18, 0.16), Vector2(0.45, 0.13)]
 
 var board: Control ## board view; must have frame_rect()
+var fireflies: ArtFireflies
 var _last := Rect2()
 
 
@@ -15,6 +16,8 @@ func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	resized.connect(queue_redraw)
+	fireflies = ArtFireflies.new()
+	add_child(fireflies)
 
 
 # board rect moves with level size, insets and window size; redraw when it does
@@ -22,6 +25,8 @@ func _process(_delta: float) -> void:
 	var r := board_rect()
 	if r != _last:
 		_last = r
+		fireflies.board_rect = r
+		fireflies.queue_redraw()
 		queue_redraw()
 
 
@@ -81,7 +86,7 @@ func _hills(base: float, w: float) -> void:
 	draw_colored_polygon(near, Art.color("hill_near"))
 
 
-# ripples, lilies, reeds and fireflies outside the board rect only
+# ripples, lilies and reeds outside the board rect only (fireflies are their own node)
 func _lake(br: Rect2, w: float, h: float) -> void:
 	var rip := Art.color("ripple")
 	rip.a *= 0.6
@@ -103,10 +108,3 @@ func _lake(br: Rect2, w: float, h: float) -> void:
 	var rs := Art.base_size(reed)
 	draw_texture_rect(reed, Rect2(Vector2(br.end.x - rs.x * 0.55, br.end.y - rs.y * 0.62), rs), false)
 	draw_texture_rect(reed, Rect2(Vector2(br.position.x + rs.x * 0.55, br.end.y - rs.y * 0.62), Vector2(-rs.x, rs.y)), false)
-	var ff := Art.color("firefly")
-	for p in [Vector2(br.end.x - 6, br.end.y - rs.y * 0.5), Vector2(br.position.x + 10, br.end.y + 30),
-			Vector2(br.end.x - 30, br.end.y + 40)]:
-		var glow := ff
-		glow.a = 0.18
-		draw_circle(p, 8.0, glow)
-		draw_circle(p, 2.0, ff)

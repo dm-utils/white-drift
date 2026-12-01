@@ -108,6 +108,7 @@ func _style_screen() -> void:
 	for b in tabs + [undo_btn, restart_btn, share_btn, next_btn, mode_btn, lang_btn, options_btn, best_btn]:
 		Art.style_button(b)
 	backdrop.queue_redraw()
+	(backdrop as ArtBackdrop).fireflies.refresh()
 
 
 func _open_options() -> void:
