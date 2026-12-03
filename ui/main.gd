@@ -1,9 +1,10 @@
 extends WhiteDayScreen
 ## White Drift screen: the kit day screen in practice mode with the tilt board and the best route.
 ## Debug (screenshots, nothing saved): -- --shot=<png> --practice [--level=N] [--keys=RLDUzr] [--lang=en] [--best]
-## [--safe=l,t,r,b]
+## [--safe=l,t,r,b] [--numbers] [--theme=<id>] [--options]
 
 var best_btn: Button
+var options_btn: Button
 
 
 func _game_id() -> String:
@@ -76,7 +77,45 @@ func _view_update(a: WhiteAttempt) -> void:
 func _extra_buttons() -> Array[Button]:
 	best_btn = WhiteUi.button("", _show_best)
 	refreshed.connect(func() -> void: best_btn.text = WhiteText.t("best_route"))
+	_add_options_button()
 	return [best_btn]
+
+
+# --- art layer (kit design 16.2) ---------------------------------------------------------------------------------
+
+## Art.init runs here, first thing of the build; the backdrop gets its board in _add_options_button.
+func _make_backdrop() -> Control:
+	Art.init(_debug)
+	return ArtBackdrop.new()
+
+
+## Backdrop board and options button; called with the other extra buttons, when the view exists.
+func _add_options_button() -> void:
+	(backdrop as ArtBackdrop).board = view
+	options_btn = WhiteUi.button("", _open_options)
+	lang_btn.get_parent().add_child(options_btn)
+	refreshed.connect(func() -> void: options_btn.text = WhiteText.t("options"))
+
+
+## Restyles labels and buttons from the active theme; again after a theme change.
+func _style_screen() -> void:
+	Art.style_label(title, "text")
+	Art.style_label(subtitle, "dim")
+	Art.style_label(counter, "accent")
+	Art.style_label(par_label, "info")
+	Art.style_label(clock_label, "info")
+	Art.style_label(message, "info")
+	for b in tabs + [undo_btn, restart_btn, share_btn, next_btn, mode_btn, lang_btn, options_btn, best_btn]:
+		Art.style_button(b)
+	backdrop.queue_redraw()
+	(backdrop as ArtBackdrop).fireflies.refresh()
+
+
+func _open_options() -> void:
+	var p := WhiteOptionsPanel.open(self, Art.panel_state(), Art.THEMES[Art.theme].colors, Art.theme_name)
+	p.changed.connect(func(key: String, value: Variant) -> void:
+		Art.apply_change(key, value)
+		restyle())
 
 
 func _hint_text() -> String:
@@ -106,6 +145,8 @@ func _on_debug_extra() -> void:
 	if _debug.has("best"):
 		for m in puzzles[level].path:
 			_on_move(m)
+	if _debug.has("options"):
+		_open_options()
 
 
 ## Plays the stored solution from the start; the attempt itself is not changed.
